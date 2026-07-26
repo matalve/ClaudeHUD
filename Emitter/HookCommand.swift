@@ -125,7 +125,13 @@ func selfExecutable() -> URL {
 
 func runHook() {
     guard let p = readStdinJSON(), let id = p["session_id"] as? String else { return }
+    // Read, merge and write as one unit: sibling hook processes are updating
+    // the same file at the same moment, and a plain read-modify-write loses
+    // whatever they wrote in between.
+    withMonitorLock { updateSession(id, p) }
+}
 
+private func updateSession(_ id: String, _ p: [String: Any]) {
     let event = p["hook_event_name"] as? String
     // Subagent events describe the subagent, not the session: their effort,
     // transcript and model belong to the subagent and must not overwrite the

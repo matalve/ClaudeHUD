@@ -11,6 +11,7 @@ enum Monitor {
     static let dir = claudeDir.appendingPathComponent("monitor")
     static let sessionsDir = dir.appendingPathComponent("sessions")
     static let limitsFile = dir.appendingPathComponent("limits.json")
+    static let lockFile = dir.appendingPathComponent(".lock")
 
     static func sessionFile(_ id: String) -> URL {
         sessionsDir.appendingPathComponent(id + ".json")
@@ -37,6 +38,31 @@ func atomicWriteJSON(_ obj: [String: Any], to url: URL) {
         at: url.deletingLastPathComponent(), withIntermediateDirectories: true
     )
     try? data.write(to: url, options: .atomic)
+}
+
+// Hooks are wired async, so Claude Code spawns several emitter processes at
+// the same instant — spawning a subagent fires PreToolUse, SubagentStart and
+// PostToolUse within the same millisecond. Each one reads the session file,
+// changes its own field and writes the whole object back, so without a lock
+// the last writer silently drops what the others added. The atomic write above
+// prevents a torn file; it does nothing about a lost update. Measured before
+// this lock existed: the subagent list survived a spawn in 7 tries out of 20.
+//
+// One lock for the whole monitor directory. Updates take microseconds, so
+// contention costs nothing, and the kernel drops the lock when a process dies —
+// a crashed hook can't wedge the next one.
+func withMonitorLock<T>(_ body: () throws -> T) rethrows -> T {
+    try? FileManager.default.createDirectory(at: Monitor.dir, withIntermediateDirectories: true)
+    let fd = open(Monitor.lockFile.path, O_CREAT | O_RDWR, 0o644)
+    // Nowhere to put the lock (read-only home, full disk): a racy update still
+    // beats no update.
+    guard fd >= 0 else { return try body() }
+    defer {
+        flock(fd, LOCK_UN)
+        close(fd)
+    }
+    while flock(fd, LOCK_EX) != 0, errno == EINTR {}
+    return try body()
 }
 
 func readStdinJSON() -> [String: Any]? {
