@@ -25,6 +25,7 @@ targets:
     sources:
       - App
       - Emitter/Shared.swift
+      - Emitter/UsageAPI.swift
     dependencies:
       - target: claudehud-emitter
         embed: false
