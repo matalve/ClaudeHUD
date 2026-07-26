@@ -40,18 +40,19 @@ plain files, same architecture as the original.
 
 Because the statusline never runs under the VS Code extension, the app also
 fetches rate limits from Anthropic's own usage endpoint, using the OAuth
-token Claude Code already stores in your login keychain, cached in memory
-between refreshes. macOS asks for permission the first time.
+token Claude Code already stores in your login keychain. macOS asks for
+permission before letting it read that token.
 
-Approving it durably needs a **stable** signing identity: an ad-hoc
-signature changes on every build, so macOS keeps treating the app as a
-stranger and asks again after each rebuild — and once the cached token
-expires, the wake-from-sleep refresh turns that into a prompt at every
-unlock. Sign the installed app with `Tools/sign-local.sh` (a self-signed
-certificate is enough — no Apple account, no personal details in the
-binary) and approve once; the approval then holds across restarts and
-rebuilds. Should a read ever start prompting again, automatic refreshes
-back off and only **Refresh Rate Limits** in the menu will ask.
+**Expect that prompt to come back.** Signing the installed app with a
+stable identity does not appear to prevent it: re-signing with the same
+self-signed certificate and relaunching prompts again. So the app is built
+to ask as seldom as it can rather than to be approved once and for all —
+the token is cached in memory, which brings it down to roughly one read per
+launch, and as soon as a read does prompt, automatic refreshes stop
+touching the keychain for the rest of the session. Without that back-off
+every wake from sleep would put a dialog on screen. **Refresh Rate Limits**
+in the menu bar item clears it and is the way to allow a fresh read when
+you want one.
 
 The token is never copied, logged, or sent anywhere else. The endpoint is
 undocumented and may change or break on Anthropic's side.
@@ -90,8 +91,8 @@ after a restart.
 - A busy session whose transcript ends with "[Request interrupted by user]"
   is shown as interrupted — no hook fires on user interrupts, so the widget
   tails the transcript to detect them.
-- The app is not sandboxed: it reads `~/.claude/monitor`, and the emitter
-  needs the keychain token for usage fetches. Everything runs locally.
+- The app is not sandboxed: it reads `~/.claude/monitor`, and it needs the
+  keychain token for usage fetches. Everything runs locally.
 - `CLAUDE_MONITOR_DIR` overrides the monitor directory the widget reads.
 
 ## License

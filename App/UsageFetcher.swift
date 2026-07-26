@@ -5,10 +5,14 @@ import Foundation
 // shared with `claudehud-emitter usage`; what's here is the part only a
 // long-lived process can do — read the keychain token ONCE and cache it.
 //
-// The token is keychain-only on macOS. The old design spawned an emitter
-// process per refresh and every fresh process re-read the keychain, so each
-// wake-from-sleep prompted the user. Caching means the keychain is touched
-// about once per launch.
+// The token is keychain-only on macOS, and macOS prompts for every read it
+// isn't willing to let through — a prompt that comes back after a rebuild even
+// when the app is re-signed with the same stable identity, so there is no
+// "approve once" to reach for. Asking seldom is the whole strategy: the old
+// design spawned an emitter process per refresh and every fresh process re-read
+// the keychain, so each wake-from-sleep prompted. Caching brings it down to
+// about one read per launch, and the back-off below stops an unattended
+// refresh from ever being what puts the dialog on screen.
 final class UsageFetcher {
     static let shared = UsageFetcher()
 
@@ -17,13 +21,12 @@ final class UsageFetcher {
     private var cachedTokenExpiry: Double = 0 // epoch ms; 0 = unknown
     // Set when a keychain read visibly prompted the user (or was cancelled).
     // Automatic refreshes then stop touching the keychain for this session, so
-    // a lost approval can't turn every wake-from-sleep into a prompt.
+    // the recurring prompt can't land on every wake-from-sleep.
     private var keychainPromptsUser = false
 
-    // Refresh limits.json if the last OAuth fetch is stale. Reads the keychain
-    // when needed — silent once the app is signed with a stable identity and
-    // the access has been approved (see Tools/sign-local.sh); backs off
-    // automatically if it ever starts prompting.
+    // Refresh limits.json if the last OAuth fetch is stale, reading the
+    // keychain only when the cached token has run out — and never again once a
+    // read has prompted, for the rest of this launch.
     func refresh() {
         queue.async { [weak self] in
             guard let self else { return }

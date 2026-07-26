@@ -27,9 +27,12 @@ func usageIsFresh() -> Bool {
 /// file.
 ///
 /// `prompted` reports that macOS put an approval dialog in front of the user.
-/// No API says so, but an already-approved read returns in milliseconds, so a
-/// slow call means a dialog was shown. The app uses this to stop touching the
-/// keychain unattended; the emitter, which a person ran by hand, ignores it.
+/// No API says so, but a read macOS lets through returns in milliseconds, so a
+/// slow call means someone had to answer for it. It stays a heuristic, not a
+/// fact — an answer given quickly enough is indistinguishable from no dialog at
+/// all, so a fast read is no proof the prompt didn't appear. The app uses it to
+/// stop touching the keychain unattended; the emitter, which a person ran by
+/// hand, ignores it.
 func claudeCredentials() -> (credentials: [String: Any]?, prompted: Bool) {
     let query: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
