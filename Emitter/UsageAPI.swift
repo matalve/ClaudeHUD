@@ -15,8 +15,8 @@ private let usageEndpoint = "https://api.anthropic.com/api/oauth/usage"
 private let usageMaxAgeMs = 60_000
 
 /// True while the last OAuth fetch is recent enough to reuse. Keyed on our own
-/// stamp rather than `updated_at`: the statusline bumps that but cannot refresh
-/// the weekly Fable window, which only this endpoint reports.
+/// stamp rather than `updated_at`, which the statusline writes too — going by
+/// that would let a statusline run pass for a fetch that never happened.
 func usageIsFresh() -> Bool {
     guard let limits = readJSONObject(Monitor.limitsFile) else { return false }
     return nowMs() - (limits["oauth_updated_at"] as? Int ?? 0) < usageMaxAgeMs
@@ -99,32 +99,15 @@ func limitsPayload(from data: [String: Any]) -> [String: Any]? {
     let sevenDay = convertWindow(data["seven_day"])
     if fiveHour is NSNull, sevenDay is NSNull { return nil }
 
-    // The weekly Fable limit only appears in the limits[] array, as a
-    // model-scoped weekly window.
-    let fable = (data["limits"] as? [[String: Any]] ?? []).first { limit in
-        guard limit["kind"] as? String == "weekly_scoped" else { return false }
-        let scope = (limit["scope"] as? [String: Any])?["model"] as? [String: Any]
-        let model = scope?["display_name"] as? String
-        return model?.range(of: "fable", options: .caseInsensitive) != nil
-    }
-
-    var out: [String: Any] = [
+    return [
         "five_hour": fiveHour,
         "seven_day": sevenDay,
-        "seven_day_fable": NSNull(),
         "source": "oauth",
         "updated_at": nowMs(),
-        // the statusline refreshes updated_at without Fable data, so the
-        // freshness check needs its own stamp to know when a fetch is due
+        // the statusline writes updated_at too, so the freshness check needs a
+        // stamp only this fetch sets to know when the next one is due
         "oauth_updated_at": nowMs(),
     ]
-    if let fable, let pct = fable["percent"] as? Double {
-        out["seven_day_fable"] = [
-            "used_percentage": pct,
-            "resets_at": epochSeconds(fable["resets_at"]),
-        ]
-    }
-    return out
 }
 
 /// Persist a payload from `limitsPayload(from:)`, serialised against the hook

@@ -117,7 +117,6 @@ func stopwatchClass(_ state: String) -> String {
 final class MonitorStore: ObservableObject {
     @Published var fiveHour: FlaskInfo?
     @Published var sevenDay: FlaskInfo?
-    @Published var fable: FlaskInfo?
     @Published var sessions: [MonitorSession] = []
     @Published var monitorAvailable = false
     @Published var alarmActive = false
@@ -169,7 +168,6 @@ final class MonitorStore: ObservableObject {
         if let limits = readJSONObject(monitorDir.appendingPathComponent("limits.json")) {
             setIfChanged(&fiveHour, FlaskInfo(limits["five_hour"]))
             setIfChanged(&sevenDay, FlaskInfo(limits["seven_day"]))
-            setIfChanged(&fable, FlaskInfo(limits["seven_day_fable"]))
         }
 
         let now = nowMs()

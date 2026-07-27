@@ -16,13 +16,13 @@ func runStatusline() {
     withMonitorLock {
         // --- 1. rate limits (global, last write wins) ---
         if rl["five_hour"] != nil || rl["seven_day"] != nil {
-            // the statusline payload carries no model-scoped window — keep the
-            // weekly Fable data the usage fetch provided instead of wiping it
+            // carry the OAuth stamp over untouched: it marks when the usage
+            // fetch last ran, and overwriting it here would keep that fetch
+            // from ever deciding it is due
             let prev = readJSONObject(Monitor.limitsFile) ?? [:]
             atomicWriteJSON([
                 "five_hour": rl["five_hour"] ?? NSNull(),
                 "seven_day": rl["seven_day"] ?? NSNull(),
-                "seven_day_fable": rl["seven_day_fable"] ?? prev["seven_day_fable"] ?? NSNull(),
                 "updated_at": nowMs(),
                 "oauth_updated_at": prev["oauth_updated_at"] ?? 0,
             ], to: Monitor.limitsFile)

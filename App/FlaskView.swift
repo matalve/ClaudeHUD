@@ -11,21 +11,24 @@ private let waveLength = 15.0
 private let waveAmplitude = 1.5
 private let waveSpeed = 30.0 / 3.2 // translateX -30px per 3.2s loop
 
-private let columnWidth = 68.0
+// Two flasks across the width three used to occupy — the widget keeps its
+// design width, since narrowing it would take space from the session cards,
+// which have far less to spare. The bowls stay the size they were and sit
+// centred in the wider columns, which also gives the reset labels underneath
+// room they never had.
+private let columnWidth = 105.0
 private let columnSpacing = 6.0
 private let bowlWidth = 62.0
 private let bowlHeight = 104.0
 
-// liquid shifts hue as it fills: green→yellow (5h), blue→dark purple (7d),
-// orange→red (weekly Fable)
+// liquid shifts hue as it fills: green→yellow (5h), blue→dark purple (7d)
 enum FlaskKind: String, CaseIterable {
-    case five, seven, fable
+    case five, seven
 
     var colors: (base: (Double, Double, Double), hot: (Double, Double, Double)) {
         switch self {
         case .five: ((74, 222, 128), (250, 204, 21))
         case .seven: ((96, 165, 250), (109, 40, 217))
-        case .fable: ((251, 146, 60), (220, 38, 38))
         }
     }
 
@@ -33,7 +36,6 @@ enum FlaskKind: String, CaseIterable {
         switch self {
         case .five: "session · 5h"
         case .seven: "week · 7d"
-        case .fable: "fable · 7d"
         }
     }
 }
@@ -109,7 +111,7 @@ struct FlasksPanel: View {
     @EnvironmentObject var appDelegate: AppDelegate
 
     @State private var motions: [FlaskKind: FlaskMotion] = [
-        .five: FlaskMotion(), .seven: FlaskMotion(), .fable: FlaskMotion(),
+        .five: FlaskMotion(), .seven: FlaskMotion(),
     ]
     // The ripple animates only around activity (drops, splashes, level
     // changes) and freezes otherwise: a perpetual 30fps ripple re-renders the
@@ -119,7 +121,7 @@ struct FlasksPanel: View {
     @State private var animationGeneration = 0
 
     private var infos: [(FlaskKind, FlaskInfo?)] {
-        [(.five, store.fiveHour), (.seven, store.sevenDay), (.fable, store.fable)]
+        [(.five, store.fiveHour), (.seven, store.sevenDay)]
     }
 
     private func animateWave(for seconds: Double) {
@@ -153,7 +155,7 @@ struct FlasksPanel: View {
                 }
             }
             .frame(
-                width: columnWidth * 3 + columnSpacing * 2, height: bowlHeight
+                width: columnWidth * 2 + columnSpacing, height: bowlHeight
             )
 
             HStack(alignment: .top, spacing: columnSpacing) {
@@ -170,9 +172,6 @@ struct FlasksPanel: View {
         }
         .onChange(of: store.sevenDay?.usedPercentage) { old, new in
             spawnDrop(.seven, old: old, new: new)
-        }
-        .onChange(of: store.fable?.usedPercentage) { old, new in
-            spawnDrop(.fable, old: old, new: new)
         }
         .onAppear { animateWave(for: 2.5) } // initial fill-up ease
     }
