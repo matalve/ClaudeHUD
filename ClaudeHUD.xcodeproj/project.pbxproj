@@ -13,7 +13,6 @@
 		1C00A4DF2CBF8DB68285B2D7 /* UsageFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3A02AD6FE7FA0196DD01A86 /* UsageFetcher.swift */; };
 		311D852D1A25203F01E6D059 /* ToneSynth.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B3A6ED9BA9ED6E7BD601E3 /* ToneSynth.swift */; };
 		486E44D14079F5BD9ACE68C7 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81CFC910EAF1A8E9356D692E /* main.swift */; };
-		4BC8A2B69A18B48AC7479CEB /* FlaskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1221DDCD63F33BD83F2CB71 /* FlaskView.swift */; };
 		5E72B63D8668F60C610110EC /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EB857F4B08861684A2D0C37 /* Shared.swift */; };
 		5FFEAED5D31AA9AC0DB134DE /* SessionCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB169FDB9D9D73C164ECD6A8 /* SessionCardView.swift */; };
 		6159283333B69D0BEC2F7574 /* UsageAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08DA1C86E9F16E65EF0FEA02 /* UsageAPI.swift */; };
@@ -25,6 +24,7 @@
 		9B925C94F539BEF4F15CD0F4 /* UsageAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08DA1C86E9F16E65EF0FEA02 /* UsageAPI.swift */; };
 		B6313ACA69C52A39570564DD /* StatuslineCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC9A517E891E9C1ABECCF129 /* StatuslineCommand.swift */; };
 		EA586DC409064209A021F16F /* ClaudeHUDApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C32293BEBDDBCAEC5C87FFC /* ClaudeHUDApp.swift */; };
+		EDC95AE2BC04EB425CEF9AA8 /* GaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D47A85ED374B54AD2BEF06C0 /* GaugeView.swift */; };
 		F8D32DCD20DB8012FE696E9C /* InstallCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05E9ADA3BAD21EA088218088 /* InstallCommand.swift */; };
 /* End PBXBuildFile section */
 
@@ -52,9 +52,9 @@
 		90548BABC46BA972B20D3735 /* ClaudeHUD.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClaudeHUD.entitlements; sourceTree = "<group>"; };
 		97EC200BE123B5C1241CFA52 /* MonitorStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorStore.swift; sourceTree = "<group>"; };
 		A06ABD401C4EA9629AFACC50 /* LoginItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItem.swift; sourceTree = "<group>"; };
-		A1221DDCD63F33BD83F2CB71 /* FlaskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlaskView.swift; sourceTree = "<group>"; };
 		AB169FDB9D9D73C164ECD6A8 /* SessionCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCardView.swift; sourceTree = "<group>"; };
 		CBFE9E7C9EA5AC54CF3C013C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D47A85ED374B54AD2BEF06C0 /* GaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeView.swift; sourceTree = "<group>"; };
 		E06F6357F187054CE4D8D4C2 /* FloatingPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingPanel.swift; sourceTree = "<group>"; };
 		EC9A517E891E9C1ABECCF129 /* StatuslineCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatuslineCommand.swift; sourceTree = "<group>"; };
 		F3A02AD6FE7FA0196DD01A86 /* UsageFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageFetcher.swift; sourceTree = "<group>"; };
@@ -69,8 +69,8 @@
 				30914094B249048AF11ACE0F /* Assets.xcassets */,
 				90548BABC46BA972B20D3735 /* ClaudeHUD.entitlements */,
 				1C32293BEBDDBCAEC5C87FFC /* ClaudeHUDApp.swift */,
-				A1221DDCD63F33BD83F2CB71 /* FlaskView.swift */,
 				E06F6357F187054CE4D8D4C2 /* FloatingPanel.swift */,
+				D47A85ED374B54AD2BEF06C0 /* GaugeView.swift */,
 				CBFE9E7C9EA5AC54CF3C013C /* Info.plist */,
 				A06ABD401C4EA9629AFACC50 /* LoginItem.swift */,
 				97EC200BE123B5C1241CFA52 /* MonitorStore.swift */,
@@ -245,8 +245,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				EA586DC409064209A021F16F /* ClaudeHUDApp.swift in Sources */,
-				4BC8A2B69A18B48AC7479CEB /* FlaskView.swift in Sources */,
 				0BEAB8B09A0B7B0B1E7E9FD3 /* FloatingPanel.swift in Sources */,
+				EDC95AE2BC04EB425CEF9AA8 /* GaugeView.swift in Sources */,
 				73428FFEA0C6ADB6EF60BA87 /* LoginItem.swift in Sources */,
 				8D09A4717F4A311E10C0D9E9 /* MonitorStore.swift in Sources */,
 				5FFEAED5D31AA9AC0DB134DE /* SessionCardView.swift in Sources */,

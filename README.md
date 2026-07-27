@@ -5,9 +5,11 @@ A transparent, borderless, always-on-top widget for macOS that shows what
 Swift port of [Simple-Claude-Widget](https://github.com/Ni-Cobra/Simple-Claude-Widget)
 (Windows/Tauri):
 
-- **Two flasks** — green = 5-hour session limit, blue = 7-day weekly limit,
-  each shifting hue as it fills. A drop falls into a flask whenever its
-  percentage rises.
+- **Two arc gauges** — green = 5-hour session limit, blue = 7-day weekly
+  limit, each shifting hue as it fills. They sweep up from empty when the
+  widget appears, settle with a slight overshoot when a value rises, drain
+  back without bouncing when a window resets, and breathe once past 90 %.
+  Nothing animates in between.
 - **Session trackers** — one card per Claude Code session: title, model,
   effort, and current activity (thinking / waiting / bash / editing with
   +/− diff counts / approval needed). The whole widget **rings and shakes**

@@ -59,7 +59,7 @@ struct WidgetView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 8) {
-            flasks
+            gauges
             trackers
         }
         // top padding reserves the strip where the control bar fades in
@@ -67,8 +67,8 @@ struct WidgetView: View {
         .frame(width: designWidth, height: designHeight, alignment: .topLeading)
     }
 
-    private var flasks: some View {
-        FlasksPanel()
+    private var gauges: some View {
+        GaugesPanel()
             .padding(EdgeInsets(top: 8, leading: 6, bottom: 6, trailing: 6))
         .background(Color(red: 13 / 255, green: 17 / 255, blue: 27 / 255).opacity(0.72))
         .clipShape(RoundedRectangle(cornerRadius: 14))

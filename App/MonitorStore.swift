@@ -1,6 +1,6 @@
 import Foundation
 
-struct FlaskInfo: Equatable {
+struct LimitWindow: Equatable {
     var usedPercentage: Double
     var resetsAt: Int?
 
@@ -115,8 +115,8 @@ func stopwatchClass(_ state: String) -> String {
 
 @MainActor
 final class MonitorStore: ObservableObject {
-    @Published var fiveHour: FlaskInfo?
-    @Published var sevenDay: FlaskInfo?
+    @Published var fiveHour: LimitWindow?
+    @Published var sevenDay: LimitWindow?
     @Published var sessions: [MonitorSession] = []
     @Published var monitorAvailable = false
     @Published var alarmActive = false
@@ -166,8 +166,8 @@ final class MonitorStore: ObservableObject {
         monitorAvailable = fm.fileExists(atPath: monitorDir.path)
 
         if let limits = readJSONObject(monitorDir.appendingPathComponent("limits.json")) {
-            setIfChanged(&fiveHour, FlaskInfo(limits["five_hour"]))
-            setIfChanged(&sevenDay, FlaskInfo(limits["seven_day"]))
+            setIfChanged(&fiveHour, LimitWindow(limits["five_hour"]))
+            setIfChanged(&sevenDay, LimitWindow(limits["seven_day"]))
         }
 
         let now = nowMs()
@@ -275,7 +275,7 @@ final class MonitorStore: ObservableObject {
         synth.setRinging(active)
     }
 
-    private func setIfChanged(_ slot: inout FlaskInfo?, _ value: FlaskInfo?) {
+    private func setIfChanged(_ slot: inout LimitWindow?, _ value: LimitWindow?) {
         if slot != value, value != nil { slot = value }
     }
 }
