@@ -7,7 +7,7 @@ struct ClaudeHUDApp: App {
     @StateObject private var login = LoginModel.shared
 
     var body: some Scene {
-        MenuBarExtra("ClaudeHUD", systemImage: "flask") {
+        MenuBarExtra {
             Button(appDelegate.panelVisible ? "Hide HUD" : "Show HUD") {
                 appDelegate.togglePanel()
             }
@@ -25,8 +25,44 @@ struct ClaudeHUDApp: App {
             Button("Quit ClaudeHUD") {
                 NSApp.terminate(nil)
             }
+        } label: {
+            Image(nsImage: MenuBarIcon.image)
         }
     }
+}
+
+/// The menu bar glyph: the same half-circle the app icon and the gauges draw,
+/// so the three read as one thing. Drawn rather than picked from SF Symbols —
+/// the whole gauge family there is needles in full circles, none of them a
+/// filled open arc. A template image, so macOS tints it for the menu bar.
+private enum MenuBarIcon {
+    static let image: NSImage = {
+        let line = 2.4
+        let width = 18.0
+        let radius = (width - line) / 2
+        let image = NSImage(
+            size: NSSize(width: width, height: radius + line), flipped: false
+        ) { _ in
+            let center = NSPoint(x: width / 2, y: line / 2)
+            // y is up here, so sweeping from 180° down to 0° passes the top
+            func sweep(to fraction: Double, alpha: Double) {
+                let path = NSBezierPath()
+                path.appendArc(
+                    withCenter: center, radius: radius,
+                    startAngle: 180, endAngle: 180 - 180 * fraction, clockwise: true
+                )
+                path.lineWidth = line
+                path.lineCapStyle = .round
+                NSColor.black.withAlphaComponent(alpha).setStroke()
+                path.stroke()
+            }
+            sweep(to: 1, alpha: 0.35)   // the unfilled track
+            sweep(to: 0.66, alpha: 1)
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }()
 }
 
 @MainActor
@@ -96,11 +132,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             panel.orderFrontRegardless()
         }
         panelVisible = panel.isVisible
-        if panelVisible { refreshUsage() } // don't show yesterday's flasks
+        if panelVisible { refreshUsage() } // don't show yesterday's gauges
     }
 
     // The emitter's usage fetch is otherwise hook-driven, so without Claude
-    // activity the flasks freeze at the last persisted values (the original
+    // activity the gauges freeze at the last persisted values (the original
     // has the same flaw). Nudge it periodically and on wake from sleep; the
     // fetcher self-throttles on oauth_updated_at, so extra nudges are cheap.
     private func startUsageHeartbeat() {
@@ -147,7 +183,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         return stored == 0 ? 1 : stored
     }
 
-    // The whole widget is click-through except the chrome strip — flasks and
+    // The whole widget is click-through except the chrome strip — gauges and
     // cards are pure display. macOS click-through is whole-window only, and
     // no mouse events arrive while the window ignores the cursor — so poll
     // the global cursor position, like the original's cursor_probe.

@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Root widget layout. The original is a wide 514x250 with flasks beside the
-// trackers; this port stacks them vertically instead — flasks on top, a
+// trackers; this port stacks them vertically instead — gauges on top, a
 // scrollable tracker list below — so the widget is a narrow column that can
 // park at the screen edge. Everything is laid out in design units and scaled
 // as one unit.
@@ -11,7 +11,7 @@ let designHeight: CGFloat = 416
 
 /// The only part of the widget that catches clicks: the strip where the
 /// chrome bar fades in (it counts even while invisible — stopping there
-/// reveals it). Everything else is click-through: flasks and cards are pure
+/// reveals it). Everything else is click-through: gauges and cards are pure
 /// display, so clicks over them fall to whatever is underneath.
 let chromeStripRect = CGRect(x: 8, y: 8, width: designWidth - 16, height: 26)
 

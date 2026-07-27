@@ -1,6 +1,6 @@
 import Foundation
 
-// Keeps limits.json fresh from inside the app, so the flasks stay current
+// Keeps limits.json fresh from inside the app, so the gauges stay current
 // without Claude Code activity. The fetch itself lives in UsageAPI.swift,
 // shared with `claudehud-emitter usage`; what's here is the part only a
 // long-lived process can do — read the keychain token ONCE and cache it.

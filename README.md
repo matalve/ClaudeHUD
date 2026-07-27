@@ -15,9 +15,9 @@ Swift port of [Simple-Claude-Widget](https://github.com/Ni-Cobra/Simple-Claude-W
   +/− diff counts / approval needed). The whole widget **rings and shakes**
   while Claude waits for a permission approval; any click acknowledges it.
 - Floats above all windows on every Space without stealing focus. Unlike the
-  original's side-by-side layout, the flasks sit on top with the tracker list
+  original's side-by-side layout, the gauges sit on top with the tracker list
   scrolling below them — a narrow column made for parking at the screen edge.
-  The whole widget is click-through — flasks and cards are pure display, so
+  The whole widget is click-through — gauges and cards are pure display, so
   clicks land on whatever is underneath. Hover to reveal the control bar
   (drag grip, scale, opacity, ring volume, close), the only part that catches
   clicks. Any click anywhere silences a ringing permission alarm. The
@@ -85,7 +85,7 @@ after a restart.
 ## Notes & caveats
 
 - Rate limits refresh on Claude Code activity (hooks), on a 5-minute
-  heartbeat while the widget is visible, and on wake from sleep — the flasks
+  heartbeat while the widget is visible, and on wake from sleep — the gauges
   stay current even when no session is running.
 - Session cards hide after 6 h of inactivity and dim after 10 min; state
   files are pruned after 24 h. Subagent tool calls are ignored so a card

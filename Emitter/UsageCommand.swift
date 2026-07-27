@@ -4,7 +4,7 @@ import Foundation
 // usage endpoint. Hooks no longer spawn this: the app's UsageFetcher owns the
 // live path, because a long-lived process can cache the keychain token instead
 // of re-reading it (and re-prompting) on every fetch. This remains the way to
-// refresh the flasks from a shell. The shared plumbing lives in UsageAPI.swift.
+// refresh the gauges from a shell. The shared plumbing lives in UsageAPI.swift.
 
 func runUsage() {
     if usageIsFresh() { return }

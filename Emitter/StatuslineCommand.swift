@@ -2,7 +2,7 @@ import Foundation
 
 // Port of emitter/statusline.js. Claude Code pipes its statusline JSON here
 // after every response. We:
-//   1. persist rate limits to ~/.claude/monitor/limits.json  (flask data)
+//   1. persist rate limits to ~/.claude/monitor/limits.json  (gauge data)
 //   2. merge model/effort/context into the session state file (tracker data)
 //   3. print a one-line statusline back to Claude Code
 

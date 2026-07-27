@@ -2,7 +2,7 @@ import Foundation
 
 // Shared paths and JSON plumbing for the emitter subcommands.
 // State layout matches Simple-Claude-Widget's emitter:
-//   ~/.claude/monitor/limits.json           (flask data)
+//   ~/.claude/monitor/limits.json           (gauge data)
 //   ~/.claude/monitor/sessions/<id>.json    (tracker data)
 
 enum Monitor {

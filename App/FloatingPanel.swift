@@ -24,7 +24,7 @@ final class FloatingPanel: NSPanel {
         hasShadow = false
         hidesOnDeactivate = false
         becomesKeyOnlyIfNeeded = true
-        // dragging is explicit (WindowDragGesture on the flasks and cards) —
+        // dragging is explicit (WindowDragGesture on the gauges and cards) —
         // background-drag in a non-activating panel swallows slider drags
         isMovableByWindowBackground = false
     }
