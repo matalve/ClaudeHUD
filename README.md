@@ -40,23 +40,21 @@ Code's hooks and statusline. Hooks (`SessionStart`, `UserPromptSubmit`,
 statusline command persists rate-limit percentages. No sockets, no servers —
 plain files, same architecture as the original.
 
-Because the statusline never runs under the VS Code extension, the app also
-fetches rate limits from Anthropic's own usage endpoint, using the OAuth
-token Claude Code already stores in your login keychain. macOS asks for
-permission before letting it read that token.
+The statusline never runs under the VS Code extension or the Claude desktop
+app, so the app also fetches rate limits from Anthropic's own usage
+endpoint. For that it needs a sign-in of its own: choose **Sign In for Rate
+Limits…** in the menu bar item, approve ClaudeHUD in the browser, and paste
+the code it shows. This is the same OAuth flow Claude Code uses, but it asks
+only for the `user:profile` scope — enough to read usage, not to run Claude.
+The token pair is kept in `~/Library/Application Support/ClaudeHUD/oauth.json`
+(owner-only) and refreshed automatically, so it is a one-time step.
 
-**Expect that prompt to come back.** Signing the installed app with a
-stable identity does not appear to prevent it: re-signing with the same
-self-signed certificate and relaunching prompts again. So the app is built
-to ask as seldom as it can rather than to be approved once and for all —
-the token is cached in memory, which brings it down to roughly one read per
-launch, and as soon as a read does prompt, automatic refreshes stop
-touching the keychain for the rest of the session. Without that back-off
-every wake from sleep would put a dialog on screen. **Refresh Rate Limits**
-in the menu bar item clears it and is the way to allow a fresh read when
-you want one.
+(Earlier versions borrowed Claude Code's token from the login keychain. That
+token stops being refreshed once Claude Code runs inside the desktop app,
+which handles sign-in itself, and reading it meant a keychain prompt after
+every rebuild.)
 
-The token is never copied, logged, or sent anywhere else. The endpoint is
+The token is never logged or sent anywhere but Anthropic. The endpoints are
 undocumented and may change or break on Anthropic's side.
 
 ## Install
@@ -93,8 +91,9 @@ after a restart.
 - A busy session whose transcript ends with "[Request interrupted by user]"
   is shown as interrupted — no hook fires on user interrupts, so the widget
   tails the transcript to detect them.
-- The app is not sandboxed: it reads `~/.claude/monitor`, and it needs the
-  keychain token for usage fetches. Everything runs locally.
+- The app is not sandboxed: it reads `~/.claude/monitor`. Everything runs
+  locally apart from the usage fetch.
+- A window whose reset time has passed shows as empty until the next fetch.
 - `CLAUDE_MONITOR_DIR` overrides the monitor directory the widget reads.
 
 ## License

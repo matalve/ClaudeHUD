@@ -5,17 +5,25 @@ struct ClaudeHUDApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     // Held by the App so MenuBarExtra reliably re-renders when it changes.
     @StateObject private var login = LoginModel.shared
+    @StateObject private var usage = UsageFetcher.shared
 
     var body: some Scene {
         MenuBarExtra {
-            Button(appDelegate.panelVisible ? "Hide HUD" : "Show HUD") {
-                appDelegate.togglePanel()
-            }
+            PanelToggleButton(delegate: appDelegate)
             Button("Install Claude Code Hooks…") {
                 appDelegate.installHooks()
             }
-            Button("Refresh Rate Limits") {
-                UsageFetcher.shared.refreshManually()
+            if usage.signedIn {
+                Button("Refresh Rate Limits") {
+                    usage.refresh(force: true)
+                }
+                Button("Sign Out of Rate Limits") {
+                    usage.signOutOfUsage()
+                }
+            } else {
+                Button("Sign In for Rate Limits…") {
+                    usage.signIn()
+                }
             }
             Divider()
             Button(login.enabled ? "✓ Start at Login" : "Start at Login") {
@@ -27,6 +35,19 @@ struct ClaudeHUDApp: App {
             }
         } label: {
             Image(nsImage: MenuBarIcon.image)
+        }
+    }
+}
+
+/// Show/Hide HUD. Its own view because the App body doesn't observe the
+/// delegate adaptor — read there, the label froze at its first value and kept
+/// saying "Hide HUD" after the panel was hidden.
+private struct PanelToggleButton: View {
+    @ObservedObject var delegate: AppDelegate
+
+    var body: some View {
+        Button(delegate.panelVisible ? "Hide HUD" : "Show HUD") {
+            delegate.togglePanel()
         }
     }
 }
@@ -158,8 +179,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     private func refreshUsage() {
         guard panelVisible else { return }
-        // In-process fetch with a cached keychain token, so waking the Mac
-        // no longer spawns a fresh process that re-reads the keychain.
         UsageFetcher.shared.refresh()
     }
 

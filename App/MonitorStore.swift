@@ -8,8 +8,15 @@ struct LimitWindow: Equatable {
         guard let o = json as? [String: Any] else { return nil }
         guard let pct = (o["used_percentage"] as? Double) ?? (o["used_percentage"] as? Int).map(Double.init)
         else { return nil }
-        usedPercentage = pct
         resetsAt = o["resets_at"] as? Int
+        // A window whose reset time has passed is empty, whatever the last
+        // fetch said — otherwise a gauge that stops being fed keeps showing
+        // an old peak indefinitely.
+        if let resetsAt, resetsAt * 1000 < nowMs() {
+            usedPercentage = 0
+        } else {
+            usedPercentage = pct
+        }
     }
 }
 
@@ -301,18 +308,25 @@ private func readTailForInterrupt(_ path: String) -> Bool {
     guard let handle = FileHandle(forReadingAtPath: path) else { return false }
     defer { try? handle.close() }
     let size = (try? handle.seekToEnd()) ?? 0
-    let len = min(size, 65_536)
+    // generous: request records written after a message can be large
+    let len = min(size, 262_144)
     try? handle.seek(toOffset: size - len)
     guard let data = try? handle.readToEnd() else { return false }
     // lenient decode: the fixed-size tail cut can land mid-character, and a
     // strict decode would then report every busy session as not-interrupted
     let text = String(decoding: data, as: UTF8.self)
+    // Newer Claude Code versions append bookkeeping entries (last-prompt,
+    // custom-title, api-request, agent-name, …) after each turn, so the last
+    // line is rarely the message itself. Judge by the newest conversation
+    // entry instead.
+    let entries = text.split(separator: "\n").reversed().lazy.compactMap {
+        (try? JSONSerialization.jsonObject(with: Data($0.utf8))) as? [String: Any]
+    }
     guard
-        // last non-empty line is the newest entry
-        let line = text.split(separator: "\n").reversed().first(where: {
-            !$0.trimmingCharacters(in: .whitespaces).isEmpty
+        let entry = entries.first(where: {
+            let type = $0["type"] as? String
+            return type == "user" || type == "assistant"
         }),
-        let entry = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any],
         entry["type"] as? String == "user"
     else { return false }
     let content = (entry["message"] as? [String: Any])?["content"]

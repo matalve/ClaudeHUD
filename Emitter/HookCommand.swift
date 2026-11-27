@@ -279,7 +279,6 @@ private func updateSession(_ id: String, _ p: [String: Any]) {
     }
 
     atomicWriteJSON(s, to: Monitor.sessionFile(id))
-    // Rate limits are refreshed by the app (UsageFetcher), which caches the
-    // keychain token — hooks no longer spawn a usage fetch, so the emitter
-    // never touches the keychain.
+    // Rate limits are refreshed by the app (UsageFetcher) — hooks don't spawn
+    // a usage fetch.
 }
