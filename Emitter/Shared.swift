@@ -18,6 +18,28 @@ enum Monitor {
     }
 }
 
+/// Session ids whose Claude Code process is running. Claude Code registers
+/// every interactive process in ~/.claude/sessions/<pid>.json — the desktop
+/// app keeps one alive for each session it has open, however long it has
+/// been quiet.
+func liveSessionIDs() -> Set<String> {
+    let dir = Monitor.claudeDir.appendingPathComponent("sessions")
+    let files = (try? FileManager.default.contentsOfDirectory(
+        at: dir, includingPropertiesForKeys: nil
+    )) ?? []
+    var ids = Set<String>()
+    for file in files where file.pathExtension == "json" {
+        guard let entry = readJSONObject(file),
+              let id = entry["sessionId"] as? String,
+              let pid = (entry["pid"] as? Int) ?? Int(file.deletingPathExtension().lastPathComponent),
+              pid > 0
+        else { continue }
+        // signal 0 only checks that the process exists; EPERM still means it does
+        if kill(pid_t(pid), 0) == 0 || errno == EPERM { ids.insert(id) }
+    }
+    return ids
+}
+
 func nowMs() -> Int {
     Int(Date().timeIntervalSince1970 * 1000)
 }

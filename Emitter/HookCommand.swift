@@ -108,7 +108,9 @@ private func pruneStale() {
         at: Monitor.sessionsDir, includingPropertiesForKeys: [.contentModificationDateKey]
     ) else { return }
     let cutoff = Date().addingTimeInterval(-Double(staleMs) / 1000)
-    for file in entries {
+    // a session Claude Code still has open keeps its file, however quiet
+    let live = liveSessionIDs()
+    for file in entries where !live.contains(file.deletingPathExtension().lastPathComponent) {
         if let mtime = try? file.resourceValues(forKeys: [.contentModificationDateKey])
             .contentModificationDate, mtime < cutoff
         {

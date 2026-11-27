@@ -182,17 +182,29 @@ final class MonitorStore: ObservableObject {
         let files = (try? fm.contentsOfDirectory(
             at: monitorDir.appendingPathComponent("sessions"), includingPropertiesForKeys: nil
         )) ?? []
+        let live = liveSessionIDs()
         for file in files where file.pathExtension == "json" {
             guard
                 let s = readJSONObject(file),
                 let id = s["session_id"] as? String,
                 s["ended"] as? Bool != true,
                 let rawState = s["state"] as? String,
-                rawState != "idle", // placeholder sessions that never got a prompt
                 rawState != "ended"
             else { continue }
+            let isLive = live.contains(id)
+            // 'idle' is a session that got SessionStart but no prompt yet.
+            // Most are placeholders (VS Code spawns one per conversation
+            // switch) and stay hidden — but a session reopened in the desktop
+            // app is idle too, and it is real: its process is running and it
+            // has a conversation behind it.
+            if rawState == "idle",
+               !(isLive && hasConversation(s["transcript_path"] as? String))
+            {
+                continue
+            }
             let updatedAt = s["updated_at"] as? Int ?? 0
-            guard now - updatedAt < hideAfterMs else { continue }
+            // a quiet session is still shown while Claude Code keeps it open
+            guard isLive || now - updatedAt < hideAfterMs else { continue }
 
             let stale = now - updatedAt > staleAfterMs
             var state = rawState
@@ -295,6 +307,22 @@ final class MonitorStore: ObservableObject {
 /// Cached on the transcript's mtime: this runs every poll tick for every busy
 /// session, and re-reading an unchanged tail is pure waste.
 private var interruptCache: [String: (mtime: Date, result: Bool)] = [:]
+
+/// True when the transcript holds at least one prompt or reply — what tells
+/// a resumed conversation apart from a placeholder nobody has typed into.
+private func hasConversation(_ path: String?) -> Bool {
+    guard let path else { return false }
+    if let cached = conversationCache[path] { return cached }
+    guard let handle = FileHandle(forReadingAtPath: path) else { return false }
+    defer { try? handle.close() }
+    let head = String(decoding: (try? handle.read(upToCount: 1_048_576)) ?? Data(), as: UTF8.self)
+    let found = head.contains("\"type\":\"user\"") || head.contains("\"type\":\"assistant\"")
+    // only a positive answer is final; an empty transcript may fill up later
+    if found { conversationCache[path] = true }
+    return found
+}
+
+private var conversationCache: [String: Bool] = [:]
 
 private func endsWithInterrupt(_ path: String) -> Bool {
     let mtime = (try? FileManager.default.attributesOfItem(atPath: path)[.modificationDate] as? Date)
