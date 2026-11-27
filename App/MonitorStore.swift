@@ -204,7 +204,10 @@ final class MonitorStore: ObservableObject {
             {
                 state = "interrupted"
             }
-            if stale && (state == "thinking" || state == "bash") { state = "waiting" }
+            // compacting too: a PreCompact whose PostCompact never came (older
+            // Claude Code, or one installed before PostCompact was wired)
+            // would otherwise run the clock forever
+            if stale && ["thinking", "bash", "compacting"].contains(state) { state = "waiting" }
 
             visible.append(MonitorSession(
                 id: id,

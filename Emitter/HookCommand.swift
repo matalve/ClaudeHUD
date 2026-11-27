@@ -139,6 +139,14 @@ private func updateSession(_ id: String, _ p: [String: Any]) {
     let isSubagentEvent = event == "SubagentStart" || event == "SubagentStop"
 
     var s = readJSONObject(Monitor.sessionFile(id)) ?? [:]
+
+    // Claude Code can compact beside the turn — the desktop app fires
+    // PreCompact on a session that finished its turn an hour ago, and no
+    // later event says it is over. Nobody is waiting on that compaction, so
+    // leave a resting card exactly as it was, timestamp included.
+    let resting: Set<String> = ["done", "interrupted", "idle", "ended"]
+    if event == "PreCompact", resting.contains(s["state"] as? String ?? "idle") { return }
+
     s["session_id"] = id
     if let cwd = p["cwd"] as? String { s["cwd"] = cwd }
     if !isSubagentEvent {
@@ -268,9 +276,21 @@ private func updateSession(_ id: String, _ p: [String: Any]) {
         s["detail"] = ["message": truncate(p["last_assistant_message"], 100)]
         if let model = detectModel(s["transcript_path"]) { s["model"] = model }
     case "PreCompact":
-        // compaction can stall a turn for a while — say so instead of looking hung
+        // compaction can stall a turn for a while — say so instead of looking
+        // hung, and remember what the card said so PostCompact can put it back
+        if s["state"] as? String != "compacting" {
+            s["pre_compact_state"] = s["state"] ?? "thinking"
+            s["pre_compact_detail"] = s["detail"] ?? [String: Any]()
+        }
         s["state"] = "compacting"
         s["detail"] = [String: Any]()
+    case "PostCompact":
+        if s["state"] as? String == "compacting" {
+            s["state"] = s["pre_compact_state"] ?? "thinking"
+            s["detail"] = s["pre_compact_detail"] ?? [String: Any]()
+        }
+        s["pre_compact_state"] = nil
+        s["pre_compact_detail"] = nil
     case "SessionEnd":
         s["ended"] = true
         s["state"] = "ended"

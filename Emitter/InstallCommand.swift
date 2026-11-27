@@ -23,6 +23,7 @@ private let events: [(name: String, matcher: String?, async: Bool)] = [
     ("SubagentStop", "*", true),
     ("Notification", nil, true),
     ("PreCompact", nil, true),
+    ("PostCompact", nil, true),
     ("Stop", nil, true),
     ("SessionEnd", nil, false),
 ]

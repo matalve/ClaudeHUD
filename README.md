@@ -36,7 +36,7 @@ Claude Code                                ClaudeHUD.app
 The app embeds `claudehud-emitter`, a small CLI that is wired into Claude
 Code's hooks and statusline. Hooks (`SessionStart`, `UserPromptSubmit`,
 `PreToolUse`, `PostToolUse`, `PermissionRequest`, `Notification`,
-`PreCompact`, `Stop`, `SessionEnd`) update a per-session state file; the
+`PreCompact`, `PostCompact`, `Stop`, `SessionEnd`) update a per-session state file; the
 statusline command persists rate-limit percentages. No sockets, no servers —
 plain files, same architecture as the original.
 
